@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.example" "\0"
-            VALUE "FileDescription", "xlights_test" "\0"
+            VALUE "CompanyName", "S&B Designs LLC" "\0"
+            VALUE "FileDescription", "xLights Remote" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "xlights_test" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2024 com.example. All rights reserved." "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2024 S&B Designs LLC. All rights reserved." "\0"
             VALUE "OriginalFilename", "xlights_test.exe" "\0"
-            VALUE "ProductName", "xlights_test" "\0"
+            VALUE "ProductName", "xLights Remote" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END
