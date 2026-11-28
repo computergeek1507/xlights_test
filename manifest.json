@@ -1,11 +1,11 @@
 {
-    "name": "xlights_test",
-    "short_name": "xlights_test",
+    "name": "xLights Remote",
+    "short_name": "xLights Remote",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "Remote control for the xLights automation API.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
