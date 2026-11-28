@@ -77,7 +77,7 @@ class _ModelInfoScreenState extends State<ModelInfoScreen> {
                 : ModelGroupDisplay(model: modeldata);
               } else {
                 // if no data, show simple Text
-                return const Text("Not Connected to xLights");
+                return XLightsErrorText(snapshot.error);
               }
             },
           ),

@@ -80,7 +80,7 @@ class _StartScreenState extends State<StartScreen> {
           } else if (snapshot.hasData) {
             return buildControllers(snapshot.data!);
           } else {
-            return const Text("Not Connected to xLights");
+            return XLightsErrorText(snapshot.error);
           }
         },
       ),
@@ -97,7 +97,7 @@ class _StartScreenState extends State<StartScreen> {
           } else if (snapshot.hasData) {
             return buildModels(snapshot.data!);
           } else {
-            return const Text("Not Connected to xLights");
+            return XLightsErrorText(snapshot.error);
           }
         },
       ),

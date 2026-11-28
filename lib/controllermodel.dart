@@ -133,7 +133,7 @@ await Printing.layoutPdf(onLayout: (_) => newpdf.save());
           if (snapshot.connectionState == ConnectionState.waiting) {
             return Center(child: CircularProgressIndicator());
           } else if (snapshot.hasError) {
-            return Center(child: Text('Error: ${snapshot.error}'));
+            return Center(child: XLightsErrorText(snapshot.error));
           } else if (!snapshot.hasData || snapshot.data == null) {
             return Center(child: Text('No data available'));
           } else {

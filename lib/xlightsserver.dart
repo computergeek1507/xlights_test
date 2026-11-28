@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:xlights_test/controller.dart';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:xlights_test/controllerports.dart';
 
@@ -17,6 +18,52 @@ Future<String> getBaseUrl() async {
   return url;
 }
 
+/// Turns a failed xLights request into a message a user can act on.
+String describeXLightsError(Object? error) {
+  if (error is DioException) {
+    final u = error.requestOptions.uri;
+    final url = '${u.scheme}://${u.host}:${u.port}${u.path}';
+    final response = error.response;
+    if (response != null) {
+      final code = response.statusCode;
+      String body = '';
+      final data = response.data;
+      if (data is Map && data['msg'] != null) {
+        body = data['msg'].toString();
+      } else if (data is String) {
+        try {
+          final decoded = json.decode(data);
+          body = decoded is Map && decoded['msg'] != null ? decoded['msg'].toString() : data;
+        } catch (_) {
+          body = data;
+        }
+      }
+      if (code == 503 && body.isNotEmpty) {
+        return 'xLights returned an error (503): ${body.trim()}';
+      }
+      return 'xLights returned HTTP $code${body.isNotEmpty ? ': ${body.trim()}' : ''}\n$url';
+    }
+    switch (error.type) {
+      case DioExceptionType.connectionTimeout:
+      case DioExceptionType.sendTimeout:
+      case DioExceptionType.receiveTimeout:
+        return 'Timed out connecting to xLights at $url.\nCheck the IP/port in Settings and that the xLights API is enabled.';
+      case DioExceptionType.connectionError:
+        return 'Could not connect to xLights at $url.\n${error.error ?? error.message ?? ''}';
+      default:
+        return 'Request to xLights failed: ${error.message ?? error.error ?? error.type}\n$url';
+    }
+  }
+  if (error is FormatException || error is TypeError) {
+    return 'Unexpected response from xLights: $error';
+  }
+  return error?.toString() ?? 'Unknown error';
+}
+
+/// xLights replies with "application/json; utf-8", which Dio may or may not
+/// decode itself depending on version, so accept either form.
+dynamic decodeBody(dynamic data) => data is String ? json.decode(data) : data;
+
 Future<List<Controller>> getControllers() async {
   final baseurl = await getBaseUrl();
   final fullURL = '$baseurl/getControllers';
@@ -24,7 +71,7 @@ Future<List<Controller>> getControllers() async {
   final response = await dio.get(fullURL);
   //print(response.data);
   if (response.statusCode == 200) {
-    return (json.decode(response.data) as List)
+    return (decodeBody(response.data) as List)
       .map((data) => Controller.fromJson(data))
       .toList();
   } else {
@@ -51,7 +98,7 @@ Future<ControllerPorts> getModelsOnController(String? address) async {
   final response = await dio.get(fullURL);  
   if (response.statusCode == 200) {
     // print('received: ${response.body}');
-    return (ControllerPorts.fromJson(json.decode(response.data)));
+    return (ControllerPorts.fromJson(decodeBody(response.data)));
   } else {
     throw Exception('Failed to load data from server');
   }
@@ -63,7 +110,7 @@ Future<List<String>> getModels() async {
   final response = await dio.get(fullURL);  
   if (response.statusCode == 200) {
     // print('received: ${response.body}');
-    List<dynamic> rawTags = json.decode(response.data);
+    List<dynamic> rawTags = decodeBody(response.data);
     List<String> tags = rawTags.map(
       (item) {
         return item as String;
@@ -81,7 +128,7 @@ Future<Map<String, dynamic>> getModel(String? name) async {
   final response = await dio.get(fullURL);  
   if (response.statusCode == 200) {
     // print('received: ${response.body}');
-    return json.decode(response.data);
+    return decodeBody(response.data) as Map<String, dynamic>;
   } else {
     throw Exception('Failed to load data from server');
   }
@@ -378,3 +425,25 @@ export const uploadController = async (values, callback) => {
 
 export default xLightsServer;
 */
+
+/// Shown in place of data when an xLights request fails.
+class XLightsErrorText extends StatelessWidget {
+  const XLightsErrorText(this.error, {super.key});
+  final Object? error;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Text('Not Connected to xLights',
+              style: TextStyle(fontWeight: FontWeight.bold)),
+          const SizedBox(height: 8),
+          SelectableText(describeXLightsError(error), textAlign: TextAlign.center),
+        ],
+      ),
+    );
+  }
+}
