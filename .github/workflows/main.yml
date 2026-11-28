@@ -13,6 +13,8 @@ jobs:
   build:      
     name: Build & Release 
     runs-on: ubuntu-22.04    
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout Repository
@@ -93,4 +95,4 @@ jobs:
         with:
           artifacts: "build/app/outputs/flutter-apk/app-release.apk"
           tag: v${{ env.VERSION }}
-          token: ${{ secrets.TOKEN }}
+          token: ${{ secrets.TOKEN || secrets.GITHUB_TOKEN }}
